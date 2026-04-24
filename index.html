@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Maison — Table Reservations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --cream: #f5f0e8; --parchment: #ede5d0; --ink: #1a1209; --ink-light: #3d3322;
+  --gold: #c9a84c; --gold-light: #e8c97a; --gold-dark: #8b6914;
+  --rust: #8b3a1a; --muted: #8a7d6a; --border: #d4c8b0; --border-light: #ede5d0;
+  --white: #fefcf8; --font-display: 'Cormorant Garamond',serif; --font-body: 'DM Sans',sans-serif;
+  --shadow: 0 2px 20px rgba(26,18,9,.08); --shadow-md: 0 8px 40px rgba(26,18,9,.12);
+  --shadow-lg: 0 20px 60px rgba(26,18,9,.16); --radius: 2px; --radius-md: 4px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--cream);color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:400;line-height:1.2}
+a{color:inherit;text-decoration:none} button{cursor:pointer;font-family:var(--font-body);border:none;background:none}
+input,select,textarea{font-family:var(--font-body);font-size:14px}
+::-webkit-scrollbar{width:5px} ::-webkit-scrollbar-track{background:var(--parchment)} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.container{max-width:1100px;margin:0 auto;padding:0 28px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;font-size:12px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;border-radius:var(--radius);transition:all .2s ease;cursor:pointer}
+.btn-primary{background:var(--ink);color:var(--cream);border:1px solid var(--ink)}.btn-primary:hover{background:var(--ink-light);transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn-gold{background:var(--gold);color:var(--ink);border:1px solid var(--gold)}.btn-gold:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:0 4px 16px rgba(201,168,76,.3)}
+.btn-outline{background:transparent;color:var(--ink);border:1px solid var(--border)}.btn-outline:hover{border-color:var(--ink);background:var(--ink);color:var(--cream)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid transparent;padding:8px 14px}.btn-ghost:hover{color:var(--ink);border-color:var(--border)}
+.btn-danger{background:transparent;color:var(--rust);border:1px solid var(--rust)}.btn-danger:hover{background:var(--rust);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-sm{padding:7px 16px;font-size:11px}
+
+/* Forms */
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.form-input{padding:11px 15px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);color:var(--ink);font-size:14px;transition:all .2s;outline:none}
+.form-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.1)}
+.form-input::placeholder{color:var(--muted);opacity:.5}
+.form-error{font-size:12px;color:var(--rust);margin-top:4px}
+
+/* Card */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow)}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;border-radius:20px}
+.badge-confirmed{background:#d4edda;color:#1a6630}.badge-cancelled{background:#fde8e4;color:#8b3a1a}
+.badge-completed{background:#e8e4f8;color:#3d2870}.badge-waitlisted{background:#fef3cd;color:#7d5a00}
+.badge-no-show{background:#f0ece4;color:var(--muted)}
+
+/* Divider */
+.divider{width:40px;height:1px;background:var(--gold);margin:16px auto}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.fade-up{animation:fadeUp .45s ease forwards}
+.spinner{width:13px;height:13px;border:2px solid rgba(26,18,9,.15);border-top-color:currentColor;border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+
+/* NAVBAR */
+.navbar{position:sticky;top:0;z-index:100;background:rgba(245,240,232,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.navbar-inner{display:flex;align-items:center;justify-content:space-between;height:62px;gap:20px}
+.navbar-logo{display:flex;align-items:center;gap:9px;cursor:pointer}
+.logo-mark{color:var(--gold);font-size:17px}
+.logo-text{font-family:var(--font-display);font-size:21px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--ink)}
+.navbar-links{display:flex;align-items:center;gap:2px}
+.nav-link{padding:6px 13px;font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);transition:all .2s;border-radius:var(--radius);cursor:pointer;position:relative}
+.nav-link:hover{color:var(--ink)}
+.nav-link.active{color:var(--ink)}.nav-link.active::after{content:'';position:absolute;bottom:0;left:13px;right:13px;height:1px;background:var(--gold)}
+.navbar-actions{display:flex;align-items:center;gap:8px}
+.user-menu{position:relative}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;letter-spacing:.04em}
+.user-avatar:hover{background:var(--gold-dark)}
+.user-dropdown{position:absolute;top:calc(100% + 10px);right:0;width:210px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transform:translateY(-8px);transition:all .2s;overflow:hidden}
+.user-dropdown.open{opacity:1;pointer-events:all;transform:translateY(0)}
+.dropdown-header{padding:13px 15px;border-bottom:1px solid var(--border);background:var(--cream)}
+.dropdown-name{font-size:13px;font-weight:500}.dropdown-email{font-size:11px;color:var(--muted);margin-top:1px}
+.dropdown-item{display:block;width:100%;padding:11px 15px;font-size:12px;color:var(--ink-light);text-align:left;transition:all .15s;cursor:pointer;letter-spacing:.02em}
+.dropdown-item:hover{background:var(--cream)}
+.dropdown-item.logout-item{color:var(--rust)}.dropdown-item.logout-item:hover{background:#fde8e4}
+.auth-btns{display:flex;align-items:center;gap:8px}
+
+/* FOOTER */
+.footer{background:var(--ink);color:var(--cream);padding:28px 0;margin-top:auto}
+.footer-inner{display:flex;justify-content:space-between;align-items:center}
+.footer-logo{font-family:var(--font-display);font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light)}
+.footer-tagline{font-size:12px;color:rgba(245,240,232,.38);margin-top:4px}
+.footer-copy{font-size:11px;color:rgba(245,240,232,.28)}
+
+/* PAGE WRAPPER */
+#app{display:flex;flex-direction:column;min-height:100vh}
+.page{flex:1;display:none}.page.active{display:block}
+
+/* ===== HOME PAGE ===== */
+.hero{position:relative;min-height:82vh;display:flex;align-items:center;padding:80px 0 60px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none}
+.hero-grain{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");opacity:.7}
+.hero-glow{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 65% 40%,rgba(201,168,76,.09) 0%,transparent 70%),radial-gradient(ellipse 50% 80% at 80% 80%,rgba(26,18,9,.04) 0%,transparent 60%)}
+.hero-content{position:relative;z-index:1;max-width:760px}
+.hero-eyebrow{font-size:10px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-dark);margin-bottom:22px;display:flex;align-items:center;gap:12px}
+.hero-eyebrow::before{content:'';display:inline-block;width:28px;height:1px;background:var(--gold)}
+.hero-title{font-family:var(--font-display);font-size:clamp(52px,8vw,96px);font-weight:300;line-height:1.01;color:var(--ink);margin-bottom:24px;letter-spacing:-.01em}
+.hero-title em{font-style:italic;color:var(--gold-dark)}
+.hero-subtitle{font-size:15px;color:var(--muted);max-width:400px;line-height:1.75;margin-bottom:50px}
+.booking-form{max-width:680px;padding:30px 32px;background:var(--white);border:1px solid var(--border);box-shadow:var(--shadow-lg)}
+.form-title{font-family:var(--font-display);font-size:21px;color:var(--ink);margin-bottom:22px;font-weight:400}
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:14px;align-items:end}
+.search-btn{height:43px;white-space:nowrap;align-self:end}
+.features{padding:72px 0 60px}
+.features-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.feature-card{padding:26px 22px;opacity:0;transition:transform .2s,box-shadow .2s}
+.feature-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.feature-icon{font-size:19px;color:var(--gold);margin-bottom:14px}
+.feature-title{font-family:var(--font-display);font-size:17px;font-weight:500;color:var(--ink);margin-bottom:8px}
+.feature-desc{font-size:13px;color:var(--muted);line-height:1.65}
+.locations{padding:40px 0 100px;text-align:center}
+.section-title{font-family:var(--font-display);font-size:34px;font-weight:300;color:var(--ink);margin-bottom:44px}
+.locations-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.location-item{padding:22px 14px;border-top:1px solid var(--border)}
+.location-icon{font-size:26px;margin-bottom:13px}
+.location-name{font-family:var(--font-display);font-size:16px;font-weight:500;color:var(--ink);margin-bottom:7px}
+.location-desc{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* ===== AVAILABLE TABLES PAGE ===== */
+.available-page{padding:48px 0 80px}
+.back-link{font-size:12px;color:var(--muted);letter-spacing:.04em;transition:all .2s;display:inline-block;margin-bottom:18px;cursor:pointer}
+.back-link:hover{color:var(--ink)}
+.available-title{font-family:var(--font-display);font-size:38px;font-weight:300;color:var(--ink);margin-bottom:14px}
+.search-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.search-tag{padding:5px 13px;background:var(--white);border:1px solid var(--border);border-radius:20px;font-size:12px;color:var(--ink-light)}
+.results-count{font-size:12px;color:var(--muted);margin-bottom:22px;letter-spacing:.04em}
+.tables-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px}
+.table-card{display:flex;flex-direction:column;gap:14px;opacity:0;transition:transform .2s,box-shadow .2s}
+.table-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.table-header{display:flex;justify-content:space-between;align-items:flex-start}
+.table-number{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--ink)}
+.table-location{font-size:11px;color:var(--muted);background:var(--cream);padding:3px 10px;border-radius:20px;border:1px solid var(--border-light)}
+.capacity-bar{display:flex;gap:5px;margin-bottom:7px;flex-wrap:wrap}
+.seat-dot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:background .2s}
+.seat-dot.filled{background:var(--gold)}
+.capacity-text{font-size:11px;color:var(--muted)}
+.table-description{font-size:13px;color:var(--muted);font-style:italic;font-family:var(--font-display);line-height:1.5}
+.book-btn{margin-top:auto;width:100%;justify-content:center}
+.empty-state{text-align:center;padding:60px 32px;max-width:420px;margin:0 auto}
+.empty-icon{font-size:38px;margin-bottom:18px}
+.empty-state h3{font-family:var(--font-display);font-size:25px;color:var(--ink);margin-bottom:10px}
+.empty-state p{font-size:13px;color:var(--muted);line-height:1.6}
+.empty-actions{display:flex;gap:10px;justify-content:center;margin-top:22px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,18,9,.52);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;z-index:200;padding:24px;opacity:0;animation:fadeIn .2s ease forwards}
+.modal{width:100%;max-width:470px;padding:34px 36px;position:relative;animation:fadeUp .3s ease}
+.modal-close{position:absolute;top:14px;right:18px;color:var(--muted);font-size:15px;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .15s}
+.modal-close:hover{background:var(--cream);color:var(--ink)}
+.modal-title{font-family:var(--font-display);font-size:27px;font-weight:400;color:var(--ink);margin-bottom:22px}
+.modal-summary{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;display:flex;flex-direction:column;gap:9px}
+.modal-row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.modal-row span{color:var(--muted)}.modal-row strong{color:var(--ink);font-weight:500}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+/* ===== CONFIRMATION PAGE ===== */
+.confirmation-page{min-height:80vh;padding:60px 24px;display:flex;align-items:flex-start;justify-content:center}
+.confirmation-card{width:100%;max-width:530px;padding:46px 38px;text-align:center}
+.status-icon{font-size:33px;width:68px;height:68px;display:flex;align-items:center;justify-content:center;border-radius:50%;margin:0 auto 22px}
+.success-icon{background:rgba(201,168,76,.12);color:var(--gold-dark)}
+.waitlist-icon{background:rgba(255,193,7,.12);color:#7d5a00}
+.confirmation-title{font-family:var(--font-display);font-size:34px;font-weight:400;color:var(--ink);margin-bottom:10px}
+.confirmation-subtitle{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:30px}
+.confirmation-code{background:var(--ink);color:var(--cream);border-radius:var(--radius-md);padding:18px 22px;margin-bottom:26px}
+.code-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-bottom:7px}
+.code-value{font-family:'Courier New',monospace;font-size:20px;letter-spacing:.16em;color:var(--gold-light)}
+.confirmation-details{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;margin-bottom:22px;text-align:left}
+.detail-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid var(--border-light);font-size:13px}
+.detail-row:last-child{border-bottom:none}
+.detail-label{color:var(--muted);font-size:11px;letter-spacing:.07em;text-transform:uppercase;flex-shrink:0}
+.detail-value{color:var(--ink);font-weight:500;text-align:right}
+.detail-sub{color:var(--muted);font-weight:400;font-size:11px}
+.confirmation-note{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:28px;padding:0 6px}
+.confirmation-actions{display:flex;gap:10px;justify-content:center}
+.highlight-box{background:#fffbeb;border:1px solid #fcd34d;border-radius:var(--radius-md);padding:22px;margin-bottom:22px}
+.highlight-label{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:#7d5a00;margin-bottom:7px;font-weight:500}
+.highlight-value{font-family:var(--font-display);font-size:46px;color:var(--ink);font-weight:300}
+
+/* ===== MY RESERVATIONS PAGE ===== */
+.my-reservations-page{padding:48px 0 80px}
+.page-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px;flex-wrap:wrap;gap:14px}
+.page-title{font-family:var(--font-display);font-size:38px;font-weight:300;color:var(--ink);margin-bottom:5px}
+.page-subtitle{font-size:13px;color:var(--muted)}
+.filter-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:28px}
+.filter-tab{padding:9px 18px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.05em;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;display:flex;align-items:center;gap:7px}
+.filter-tab:hover{color:var(--ink)}.filter-tab.active{color:var(--ink);border-bottom-color:var(--gold)}
+.tab-count{background:var(--gold);color:var(--ink);padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600}
+.reservations-list{display:flex;flex-direction:column;gap:14px}
+.reservation-item{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:22px 26px;opacity:0;transition:transform .2s,box-shadow .2s}
+.reservation-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.res-main{display:flex;gap:22px;align-items:flex-start;flex:1}
+.res-date-block{display:flex;flex-direction:column;align-items:center;background:var(--ink);color:var(--cream);padding:9px 13px;border-radius:var(--radius);min-width:58px;flex-shrink:0}
+.res-month{font-size:9px;letter-spacing:.11em;text-transform:uppercase;opacity:.55}
+.res-day{font-family:var(--font-display);font-size:26px;font-weight:300;line-height:1;color:var(--gold-light)}
+.res-year{font-size:9px;opacity:.45;margin-top:2px}
+.res-details{flex:1}
+.res-top{display:flex;align-items:center;gap:10px;margin-bottom:7px;flex-wrap:wrap}
+.res-table{font-family:var(--font-display);font-size:17px;font-weight:500;color:var(--ink)}
+.res-info{font-size:12px;color:var(--muted);margin-bottom:7px}
+.res-special{font-size:12px;color:var(--muted);font-style:italic;font-family:var(--font-display);margin-bottom:6px}
+.res-code{font-size:11px;color:var(--muted)}
+.res-code span{font-family:'Courier New',monospace;color:var(--ink);background:var(--cream);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+.res-actions{flex-shrink:0}
+
+/* ===== AUTH PAGES ===== */
+.auth-page{min-height:85vh;display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.auth-card{width:100%;max-width:400px;padding:46px 38px;text-align:center}
+.auth-logo{font-family:var(--font-display);font-size:19px;letter-spacing:.19em;text-transform:uppercase;color:var(--gold-dark);margin-bottom:26px}
+.auth-title{font-family:var(--font-display);font-size:32px;font-weight:400;color:var(--ink);margin-bottom:7px}
+.auth-subtitle{font-size:13px;color:var(--muted);margin-bottom:32px}
+.auth-form{display:flex;flex-direction:column;gap:16px;text-align:left}
+.auth-error{background:#fde8e4;border:1px solid #f5c0b0;border-radius:var(--radius);padding:11px 15px;font-size:12px;color:var(--rust);line-height:1.5}
+.auth-submit{width:100%;justify-content:center;padding:13px;font-size:12px;margin-top:4px}
+.auth-footer{margin-top:22px;font-size:12px;color:var(--muted)}
+.auth-footer a{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.demo-hint{margin-top:26px;padding:14px;background:var(--cream);border:1px dashed var(--border);border-radius:var(--radius);font-size:11px;color:var(--muted);text-align:center;line-height:1.9}
+.demo-label{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--gold-dark);margin-bottom:3px;font-weight:500}
+
+/* ===== ADMIN PAGE ===== */
+.admin-page{padding:48px 0 80px}
+.admin-header{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.admin-badge{padding:3px 12px;background:rgba(201,168,76,.13);color:var(--gold-dark);border:1px solid var(--gold);border-radius:20px;font-size:10px;letter-spacing:.11em;text-transform:uppercase;font-weight:500}
+.admin-tabs{display:flex;gap:3px;border-bottom:1px solid var(--border);margin-bottom:32px}
+.admin-tab{padding:9px 22px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.07em;cursor:pointer;text-transform:capitalize;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.admin-tab:hover{color:var(--ink)}.admin-tab.active{color:var(--ink);border-bottom-color:var(--gold)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:44px}
+.stat-card{text-align:center;padding:26px 18px}
+.stat-icon{font-size:22px;margin-bottom:11px}
+.stat-value{font-family:var(--font-display);font-size:38px;font-weight:300;color:var(--ink);line-height:1;margin-bottom:7px}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
+.section-heading{font-family:var(--font-display);font-size:21px;font-weight:400;color:var(--ink);margin-bottom:18px}
+.filter-bar{display:flex;gap:10px;margin-bottom:22px;align-items:center;flex-wrap:wrap}
+.filter-input{max-width:190px}
+.admin-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--white)}
+.admin-table{width:100%;border-collapse:collapse;font-size:13px}
+.admin-table th{padding:11px 14px;text-align:left;font-size:10px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);background:var(--cream);border-bottom:1px solid var(--border);white-space:nowrap}
+.admin-table td{padding:13px 14px;border-bottom:1px solid var(--border-light);color:var(--ink-light);vertical-align:middle}
+.admin-table tr:last-child td{border-bottom:none}.admin-table tr:hover td{background:rgba(245,240,232,.5)}
+.guest-name{font-weight:500;color:var(--ink);margin-bottom:2px}.guest-email{font-size:11px;color:var(--muted)}
+.code-chip{background:var(--cream);border:1px solid var(--border);border-radius:3px;padding:1px 6px;font-size:11px;font-family:'Courier New',monospace;letter-spacing:.05em}
+.special-cell{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+.status-select{padding:4px 7px;border:1px solid var(--border);border-radius:var(--radius);font-size:11px;color:var(--ink);cursor:pointer;font-family:var(--font-body);outline:none}
+
+@media(max-width:900px){.features-grid,.locations-grid{grid-template-columns:1fr 1fr}.stats-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.form-row{grid-template-columns:1fr}.search-btn{grid-column:1}.features-grid,.locations-grid{grid-template-columns:1fr}.reservation-item{flex-direction:column;align-items:stretch;padding:18px}.res-main{gap:14px}.footer-inner{flex-direction:column;text-align:center}.tables-grid{grid-template-columns:1fr}.confirmation-actions{flex-direction:column}.modal-actions{flex-direction:column-reverse}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <div class="navbar-logo" onclick="navigate('home')">
+      <span class="logo-mark">✦</span>
+      <span class="logo-text">Maison</span>
+    </div>
+    <div class="navbar-links">
+      <div class="nav-link" id="nav-home" onclick="navigate('home')">Reserve</div>
+      <div class="nav-link" id="nav-my-reservations" onclick="requireAuth('my-reservations')" style="display:none">My Bookings</div>
+      <div class="nav-link" id="nav-admin" onclick="requireAuth('admin')" style="display:none">Admin</div>
+    </div>
+    <div class="navbar-actions">
+      <div id="auth-btns" class="auth-btns">
+        <button class="btn btn-ghost" onclick="navigate('login')">Sign In</button>
+        <button class="btn btn-primary" onclick="navigate('register')">Join</button>
+      </div>
+      <div id="user-menu" class="user-menu" style="display:none">
+        <div class="user-avatar" id="user-avatar" onclick="toggleDropdown()"></div>
+        <div class="user-dropdown" id="user-dropdown">
+          <div class="dropdown-header">
+            <div class="dropdown-name" id="dropdown-name"></div>
+            <div class="dropdown-email" id="dropdown-email"></div>
+          </div>
+          <div class="dropdown-item" onclick="requireAuth('my-reservations');toggleDropdown()">My Reservations</div>
+          <div class="dropdown-item" id="admin-dropdown-item" onclick="requireAuth('admin');toggleDropdown()" style="display:none">Admin Panel</div>
+          <button class="dropdown-item logout-item" onclick="logout()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGES -->
+<main style="flex:1">
+
+<!-- HOME PAGE -->
+<div class="page" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"><div class="hero-grain"></div><div class="hero-glow"></div></div>
+    <div class="container hero-content">
+      <div class="hero-eyebrow">Fine Dining</div>
+      <h1 class="hero-title">Reserve<br><em>Your Table</em></h1>
+      <p class="hero-subtitle">An exceptional dining experience awaits. Secure your preferred time and we will take care of the rest.</p>
+      <div class="booking-form card">
+        <h2 class="form-title">Find Available Tables</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" id="search-date" class="form-input" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time</label>
+            <select id="search-slot" class="form-input">
+              <option value="">Select time slot</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Guests</label>
+            <select id="search-party" class="form-input">
+              <option value="1">1 Guest</option><option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option><option value="4">4 Guests</option>
+              <option value="5">5 Guests</option><option value="6">6 Guests</option>
+              <option value="7">7 Guests</option><option value="8">8 Guests</option>
+              <option value="9">9 Guests</option><option value="10">10 Guests</option>
+            </select>
+          </div>
+          <button class="btn btn-gold search-btn" onclick="searchTables()">Find Tables →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="features container">
+    <div class="features-grid" id="features-grid"></div>
+  </section>
+  <section class="locations container">
+    <div class="divider"></div>
+    <h2 class="section-title">Seating Options</h2>
+    <div class="locations-grid" id="locations-grid"></div>
+  </section>
+</div>
+
+<!-- AVAILABLE TABLES PAGE -->
+<div class="page" id="page-available">
+  <div class="available-page container">
+    <div onclick="navigate('home')" class="back-link">← Back to Search</div>
+    <h1 class="available-title">Available Tables</h1>
+    <div class="search-tags" id="search-tags-display"></div>
+    <div id="tables-results"></div>
+  </div>
+</div>
+
+<!-- CONFIRMATION PAGE -->
+<div class="page" id="page-confirmation">
+  <div class="confirmation-page">
+    <div id="confirmation-content"></div>
+  </div>
+</div>
+
+<!-- MY RESERVATIONS PAGE -->
+<div class="page" id="page-my-reservations">
+  <div class="my-reservations-page container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">My Bookings</h1>
+        <p class="page-subtitle" id="my-res-subtitle"></p>
+      </div>
+      <button class="btn btn-gold" onclick="navigate('home')">+ New Reservation</button>
+    </div>
+    <div class="filter-tabs" id="res-filter-tabs"></div>
+    <div id="reservations-list-container"></div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div class="page" id="page-login">
+  <div class="auth-page">
+    <div class="auth-card card fade-up">
+      <div class="auth-logo">✦ Maison</div>
+      <h1 class="auth-title">Welcome Back</h1>
+      <p class="auth-subtitle">Sign in to manage your reservations</p>
+      <div class="auth-form">
+        <div class="form-group"><label class="form-label">Email</label>
+          <input type="email" id="login-email" class="form-input" placeholder="your@email.com"/></div>
+        <div class="form-group"><label class="form-label">Password</label>
+          <input type="password" id="login-password" class="form-input" placeholder="••••••••"
+            onkeydown="if(event.key==='Enter')doLogin()"/></div>
+        <div id="login-error" class="auth-error" style="display:none"></div>
+        <button class="btn btn-primary auth-submit" id="login-btn" onclick="doLogin()">Sign In</button>
+      </div>
+      <div class="auth-footer"><p>Don't have an account? <a onclick="navigate('register')">Create one</a></p></div>
+      <div class="demo-hint">
+        <div class="demo-label">Demo Credentials</div>
+        <p>Customer: alice@example.com / test1234</p>
+        <p>Admin: admin@maison.com / admin1234</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER PAGE -->
+<div class="page" id="page-register">
+  <div class="auth-page">
+    <div class="auth-card card fade-up">
+      <div class="auth-logo">✦ Maison</div>
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-subtitle">Join to start booking your perfect table</p>
+      <div class="auth-form">
+        <div class="form-group"><label class="form-label">Full Name</label>
+          <input type="text" id="reg-name" class="form-input" placeholder="John Smith"/></div>
+        <div class="form-group"><label class="form-label">Email</label>
+          <input type="email" id="reg-email" class="form-input" placeholder="your@email.com"/></div>
+        <div class="form-group"><label class="form-label">Phone</label>
+          <input type="tel" id="reg-phone" class="form-input" placeholder="+1 555 000 0000"/></div>
+        <div class="form-group"><label class="form-label">Password</label>
+          <input type="password" id="reg-password" class="form-input" placeholder="Min 6 characters"
+            onkeydown="if(event.key==='Enter')doRegister()"/></div>
+        <div id="reg-error" class="auth-error" style="display:none"></div>
+        <button class="btn btn-primary auth-submit" id="reg-btn" onclick="doRegister()">Create Account</button>
+      </div>
+      <div class="auth-footer"><p>Already have an account? <a onclick="navigate('login')">Sign in</a></p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div class="page" id="page-admin">
+  <div class="admin-page container">
+    <div class="admin-header">
+      <h1 class="page-title">Admin Panel</h1>
+      <span class="admin-badge">Administrator</span>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('dashboard',this)">Dashboard</button>
+      <button class="admin-tab" onclick="switchAdminTab('reservations',this)">Reservations</button>
+      <button class="admin-tab" onclick="switchAdminTab('waitlist',this)">Waitlist</button>
+    </div>
+    <div id="admin-content"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <div class="footer-logo">✦ Maison</div>
+      <div class="footer-tagline">Fine dining, thoughtfully reserved.</div>
+    </div>
+    <div class="footer-copy">© 2025 Maison. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- MODAL CONTAINER -->
+<div id="modal-container"></div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  DATA STORE
+// ─────────────────────────────────────────────
+const DB = {
+  users: [
+    { id:'u1', name:'Admin User', email:'admin@maison.com', phone:'+1-555-0100', password:'admin1234', role:'admin' },
+    { id:'u2', name:'Alice Johnson', email:'alice@example.com', phone:'+1-555-0101', password:'test1234', role:'customer' },
+    { id:'u3', name:'Bob Smith', email:'bob@example.com', phone:'+1-555-0102', password:'test1234', role:'customer' },
+  ],
+  tables: [
+    { id:'t1', tableNumber:1, capacity:2, location:'indoor', description:'Cozy window seat' },
+    { id:'t2', tableNumber:2, capacity:2, location:'indoor', description:'Quiet corner spot' },
+    { id:'t3', tableNumber:3, capacity:4, location:'indoor', description:'Center dining room' },
+    { id:'t4', tableNumber:4, capacity:4, location:'indoor', description:'Booth seating' },
+    { id:'t5', tableNumber:5, capacity:4, location:'outdoor', description:'Garden patio' },
+    { id:'t6', tableNumber:6, capacity:6, location:'outdoor', description:'Large patio table' },
+    { id:'t7', tableNumber:7, capacity:6, location:'indoor', description:'Family-style seating' },
+    { id:'t8', tableNumber:8, capacity:8, location:'private', description:'Private dining room' },
+    { id:'t9', tableNumber:9, capacity:10, location:'private', description:'Boardroom table' },
+    { id:'t10', tableNumber:10, capacity:2, location:'bar', description:'Bar counter seats' },
+    { id:'t11', tableNumber:11, capacity:4, location:'bar', description:'High-top bar table' },
+  ],
+  timeSlots: [
+    { id:'s1', label:'Breakfast', startTime:'08:00', endTime:'10:00' },
+    { id:'s2', label:'Brunch', startTime:'10:00', endTime:'12:00' },
+    { id:'s3', label:'Lunch', startTime:'12:00', endTime:'14:00' },
+    { id:'s4', label:'Afternoon', startTime:'14:00', endTime:'16:00' },
+    { id:'s5', label:'Early Dinner', startTime:'17:00', endTime:'19:00' },
+    { id:'s6', label:'Dinner', startTime:'19:00', endTime:'21:00' },
+    { id:'s7', label:'Late Dinner', startTime:'21:00', endTime:'23:00' },
+  ],
+  reservations: [],
+  waitlist: [],
+  _nextId: 100,
+  nextId() { return 'r' + (++this._nextId); },
+  nextWId() { return 'w' + (++this._nextId); },
+};
+
+// Seed some reservations
+(function() {
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  const dayAfter = new Date(); dayAfter.setDate(dayAfter.getDate()+2);
+  const fmt = d => d.toISOString().split('T')[0];
+  DB.reservations.push(
+    { id:'r1', customerId:'u2', tableId:'t3', timeSlotId:'s3', date:fmt(tomorrow), partySize:3,
+      status:'confirmed', code:'RES-ALICE01', specialRequests:'Window seat preferred', createdAt: new Date(Date.now()-86400000).toISOString() },
+    { id:'r2', customerId:'u3', tableId:'t5', timeSlotId:'s6', date:fmt(tomorrow), partySize:2,
+      status:'confirmed', code:'RES-BOB001', specialRequests:'', createdAt: new Date(Date.now()-43200000).toISOString() },
+    { id:'r3', customerId:'u2', tableId:'t8', timeSlotId:'s7', date:fmt(dayAfter), partySize:7,
+      status:'confirmed', code:'RES-ALICE02', specialRequests:'Birthday celebration!', createdAt: new Date().toISOString() },
+  );
+})();
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let state = {
+  currentUser: null,
+  currentPage: 'home',
+  resFilter: 'upcoming',
+  adminTab: 'dashboard',
+  searchParams: null,
+  afterLogin: null,
+};
+
+// ─────────────────────────────────────────────
+//  AUTH
+// ─────────────────────────────────────────────
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  const btn = document.getElementById('login-btn');
+  errEl.style.display = 'none';
+  if (!email || !pass) { showErr(errEl,'Please enter email and password'); return; }
+  const user = DB.users.find(u => u.email === email && u.password === pass);
+  if (!user) { showErr(errEl,'Invalid email or password'); return; }
+  btn.innerHTML = '<span class="spinner"></span> Signing in…'; btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = 'Sign In'; btn.disabled = false;
+    state.currentUser = user;
+    updateNav();
+    const dest = state.afterLogin || (user.role === 'admin' ? 'admin' : 'my-reservations');
+    state.afterLogin = null;
+    navigate(dest);
+  }, 600);
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const pass = document.getElementById('reg-password').value;
+  const errEl = document.getElementById('reg-error'); errEl.style.display = 'none';
+  if (!name || !email || !phone || !pass) { showErr(errEl,'All fields are required'); return; }
+  if (pass.length < 6) { showErr(errEl,'Password must be at least 6 characters'); return; }
+  if (DB.users.find(u => u.email === email)) { showErr(errEl,'Email already registered'); return; }
+  const btn = document.getElementById('reg-btn');
+  btn.innerHTML = '<span class="spinner"></span> Creating…'; btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = 'Create Account'; btn.disabled = false;
+    const user = { id:'u'+Date.now(), name, email, phone, password:pass, role:'customer' };
+    DB.users.push(user);
+    state.currentUser = user;
+    updateNav();
+    navigate('my-reservations');
+  }, 700);
+}
+
+function logout() {
+  state.currentUser = null;
+  updateNav();
+  closeDropdown();
+  navigate('home');
+}
+
+function requireAuth(page) {
+  if (!state.currentUser) { state.afterLogin = page; navigate('login'); return; }
+  navigate(page);
+}
+
+function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+
+// ─────────────────────────────────────────────
+//  NAVIGATION
+// ─────────────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) { el.classList.add('active'); }
+  state.currentPage = page;
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo(0,0);
+  if (page === 'home') renderHome();
+  if (page === 'available') renderAvailable();
+  if (page === 'my-reservations') renderMyReservations();
+  if (page === 'admin') renderAdmin();
+  if (page === 'confirmation') {} // rendered before navigation
+  closeDropdown();
+}
+
+function updateNav() {
+  const u = state.currentUser;
+  document.getElementById('auth-btns').style.display = u ? 'none' : 'flex';
+  document.getElementById('user-menu').style.display = u ? 'block' : 'none';
+  if (u) {
+    document.getElementById('user-avatar').textContent = u.name.charAt(0).toUpperCase();
+    document.getElementById('dropdown-name').textContent = u.name;
+    document.getElementById('dropdown-email').textContent = u.email;
+    document.getElementById('nav-my-reservations').style.display = 'block';
+    document.getElementById('nav-admin').style.display = u.role === 'admin' ? 'block' : 'none';
+    document.getElementById('admin-dropdown-item').style.display = u.role === 'admin' ? 'block' : 'none';
+  } else {
+    document.getElementById('nav-my-reservations').style.display = 'none';
+    document.getElementById('nav-admin').style.display = 'none';
+  }
+}
+
+function toggleDropdown() {
+  document.getElementById('user-dropdown').classList.toggle('open');
+}
+function closeDropdown() {
+  document.getElementById('user-dropdown').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.user-menu')) closeDropdown();
+});
+
+// ─────────────────────────────────────────────
+//  HOME PAGE
+// ─────────────────────────────────────────────
+function renderHome() {
+  // Set default date to tomorrow
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  const dateInput = document.getElementById('search-date');
+  if (!dateInput.value) dateInput.value = tomorrow.toISOString().split('T')[0];
+  dateInput.min = new Date().toISOString().split('T')[0];
+  const maxDate = new Date(); maxDate.setDate(maxDate.getDate()+90);
+  dateInput.max = maxDate.toISOString().split('T')[0];
+
+  // Populate timeslots
+  const slotSel = document.getElementById('search-slot');
+  slotSel.innerHTML = '<option value="">Select time slot</option>' +
+    DB.timeSlots.map(s => `<option value="${s.id}">${s.label} (${s.startTime}–${s.endTime})</option>`).join('');
+  if (!slotSel.value) slotSel.value = 's3';
+
+  // Features
+  const features = [
+    { icon:'✦', title:'Instant Confirmation', desc:'Receive your reservation code immediately upon booking.' },
+    { icon:'◈', title:'Smart Assignment', desc:'We automatically match you with the perfect table for your party.' },
+    { icon:'◇', title:'Easy Cancellation', desc:'Plans change. Cancel anytime directly from your dashboard.' },
+    { icon:'◉', title:'Special Requests', desc:"Let us know your preferences — we'll do our best to accommodate." },
+  ];
+  document.getElementById('features-grid').innerHTML = features.map((f,i) =>
+    `<div class="feature-card card fade-up" style="animation-delay:${i*.1}s">
+      <div class="feature-icon">${f.icon}</div>
+      <h3 class="feature-title">${f.title}</h3>
+      <p class="feature-desc">${f.desc}</p>
+    </div>`).join('');
+
+  // Locations
+  const locs = [
+    { name:'Indoor Dining', icon:'🕯', desc:'Intimate ambiance with warm lighting and curated music' },
+    { name:'Outdoor Terrace', icon:'🌿', desc:'Al fresco dining in our beautifully landscaped garden' },
+    { name:'Private Room', icon:'🔒', desc:'Exclusive space for celebrations and corporate events' },
+    { name:'Bar Seating', icon:'🥂', desc:'Casual dining at our award-winning cocktail bar' },
+  ];
+  document.getElementById('locations-grid').innerHTML = locs.map(l =>
+    `<div class="location-item">
+      <div class="location-icon">${l.icon}</div>
+      <h4 class="location-name">${l.name}</h4>
+      <p class="location-desc">${l.desc}</p>
+    </div>`).join('');
+}
+
+function searchTables() {
+  const date = document.getElementById('search-date').value;
+  const slotId = document.getElementById('search-slot').value;
+  const party = document.getElementById('search-party').value;
+  if (!date || !slotId || !party) { alert('Please fill in all fields'); return; }
+  state.searchParams = { date, slotId, party: parseInt(party) };
+  navigate('available');
+}
+
+// ─────────────────────────────────────────────
+//  AVAILABLE TABLES
+// ─────────────────────────────────────────────
+const LOC_ICONS = { indoor:'🕯', outdoor:'🌿', bar:'🥂', private:'🔒' };
+const LOC_LABELS = { indoor:'Indoor', outdoor:'Outdoor', bar:'Bar', private:'Private' };
+
+function getAvailableTables(date, slotId, partySize) {
+  const booked = DB.reservations
+    .filter(r => r.date === date && r.timeSlotId === slotId && r.status === 'confirmed')
+    .map(r => r.tableId);
+  return DB.tables.filter(t => t.capacity >= partySize && !booked.includes(t.id))
+    .sort((a,b) => a.capacity - b.capacity);
+}
+
+function renderAvailable() {
+  const { date, slotId, party } = state.searchParams || {};
+  const slot = DB.timeSlots.find(s => s.id === slotId);
+  const tagsEl = document.getElementById('search-tags-display');
+  tagsEl.innerHTML = [
+    `<span class="search-tag">📅 ${fmtDate(date)}</span>`,
+    slot ? `<span class="search-tag">⏰ ${slot.label} (${slot.startTime}–${slot.endTime})</span>` : '',
+    `<span class="search-tag">👥 ${party} ${party===1?'Guest':'Guests'}</span>`,
+  ].join('');
+
+  const tables = getAvailableTables(date, slotId, party);
+  const el = document.getElementById('tables-results');
+
+  if (tables.length === 0) {
+    // Check waitlist position for this user if logged in
+    const myWaitPos = DB.waitlist.filter(w => w.date===date && w.slotId===slotId && w.status==='waiting').length + 1;
+    el.innerHTML = `<div class="empty-state card">
+      <div class="empty-icon">🍽</div>
+      <h3>No Tables Available</h3>
+      <p>All tables for this time slot are booked. Join the waitlist or try a different time.</p>
+      <div class="empty-actions">
+        <button class="btn btn-gold" onclick="joinWaitlist()">Join Waitlist (Position #${myWaitPos})</button>
+        <button class="btn btn-outline" onclick="navigate('home')">Change Search</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = `<p class="results-count">${tables.length} table${tables.length!==1?'s':''} available</p>
+    <div class="tables-grid">${tables.map((t,i) => renderTableCard(t, party, i)).join('')}</div>`;
+}
+
+function renderTableCard(t, party, i) {
+  const seats = Array.from({length:t.capacity},(_,j)=>`<div class="seat-dot${j<party?' filled':''}"></div>`).join('');
+  return `<div class="table-card card fade-up" style="animation-delay:${i*.06}s">
+    <div class="table-header">
+      <div class="table-number">Table ${t.tableNumber}</div>
+      <div class="table-location">${LOC_ICONS[t.location]} ${LOC_LABELS[t.location]}</div>
+    </div>
+    <div>
+      <div class="capacity-bar">${seats}</div>
+      <p class="capacity-text">${party} of ${t.capacity} seats · ${t.capacity-party} spare</p>
+    </div>
+    ${t.description ? `<p class="table-description">${t.description}</p>` : ''}
+    <button class="btn btn-primary book-btn" onclick="openBookingModal('${t.id}')">Reserve This Table</button>
+  </div>`;
+}
+
+function openBookingModal(tableId) {
+  if (!state.currentUser) { state.afterLogin = null; state._pendingTableId = tableId; navigate('login'); return; }
+  const { date, slotId, party } = state.searchParams;
+  const table = DB.tables.find(t => t.id === tableId);
+  const slot = DB.timeSlots.find(s => s.id === slotId);
+  document.getElementById('modal-container').innerHTML = `
+    <div class="modal-overlay" id="booking-modal" onclick="if(event.target===this)closeModal()">
+      <div class="modal card">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <h2 class="modal-title">Confirm Reservation</h2>
+        <div class="modal-summary">
+          <div class="modal-row"><span>Table</span><strong>${table.tableNumber} — ${LOC_LABELS[table.location]}</strong></div>
+          <div class="modal-row"><span>Date</span><strong>${fmtDate(date)}</strong></div>
+          <div class="modal-row"><span>Time</span><strong>${slot.label} (${slot.startTime}–${slot.endTime})</strong></div>
+          <div class="modal-row"><span>Guests</span><strong>${party} people</strong></div>
+        </div>
+        <div class="form-group" style="margin:18px 0">
+          <label class="form-label">Special Requests (Optional)</label>
+          <textarea id="special-requests" class="form-input" rows="3" placeholder="Dietary requirements, celebrations, seating preferences..." maxlength="500"></textarea>
+        </div>
+        <div id="modal-error" class="auth-error" style="display:none;margin-bottom:12px"></div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-gold" id="confirm-book-btn" onclick="confirmBooking('${tableId}')">Confirm Booking</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+}
+
+function confirmBooking(tableId) {
+  const { date, slotId, party } = state.searchParams;
+  const specialRequests = document.getElementById('special-requests').value.trim();
+  const btn = document.getElementById('confirm-book-btn');
+  const errEl = document.getElementById('modal-error');
+  errEl.style.display = 'none';
+
+  // Race condition check: re-verify availability
+  const booked = DB.reservations.filter(r => r.tableId===tableId && r.date===date && r.timeSlotId===slotId && r.status==='confirmed');
+  if (booked.length > 0) {
+    showErr(errEl, 'This table was just booked. Please choose another.'); return;
+  }
+
+  btn.innerHTML = '<span class="spinner"></span> Booking…'; btn.disabled = true;
+  setTimeout(() => {
+    const code = 'RES-' + Math.random().toString(36).substring(2,10).toUpperCase();
+    const reservation = {
+      id: DB.nextId(), customerId: state.currentUser.id, tableId, timeSlotId: slotId,
+      date, partySize: party, status:'confirmed', code, specialRequests, createdAt: new Date().toISOString()
+    };
+    DB.reservations.push(reservation);
+    closeModal();
+    showConfirmation(reservation);
+  }, 800);
+}
+
+function joinWaitlist() {
+  if (!state.currentUser) { navigate('login'); return; }
+  const { date, slotId, party } = state.searchParams;
+  const pos = DB.waitlist.filter(w => w.date===date && w.slotId===slotId && w.status==='waiting').length + 1;
+  DB.waitlist.push({ id: DB.nextWId(), customerId: state.currentUser.id, date, slotId, partySize: party, position: pos, status:'waiting', createdAt: new Date().toISOString() });
+  showWaitlistConfirmation(pos);
+}
+
+// ─────────────────────────────────────────────
+//  CONFIRMATION
+// ─────────────────────────────────────────────
+function showConfirmation(res) {
+  const table = DB.tables.find(t => t.id === res.tableId);
+  const slot = DB.timeSlots.find(s => s.id === res.timeSlotId);
+  const user = state.currentUser;
+  document.getElementById('confirmation-content').innerHTML = `
+    <div class="confirmation-card card fade-up">
+      <div class="status-icon success-icon">✦</div>
+      <h1 class="confirmation-title">Reservation Confirmed</h1>
+      <p class="confirmation-subtitle">Your table has been reserved. We look forward to welcoming you.</p>
+      <div class="confirmation-code">
+        <div class="code-label">Confirmation Code</div>
+        <div class="code-value">${res.code}</div>
+      </div>
+      <div class="confirmation-details">
+        <div class="detail-row"><span class="detail-label">Guest</span><span class="detail-value">${user.name}</span></div>
+        <div class="detail-row"><span class="detail-label">Date</span><span class="detail-value">${fmtDate(res.date)}</span></div>
+        <div class="detail-row"><span class="detail-label">Time</span><span class="detail-value">${slot.label} <span class="detail-sub">(${slot.startTime}–${slot.endTime})</span></span></div>
+        <div class="detail-row"><span class="detail-label">Party Size</span><span class="detail-value">${res.partySize} Guests</span></div>
+        <div class="detail-row"><span class="detail-label">Table</span><span class="detail-value">Table ${table.tableNumber} <span class="detail-sub">(${LOC_LABELS[table.location]}, cap. ${table.capacity})</span></span></div>
+        ${res.specialRequests ? `<div class="detail-row"><span class="detail-label">Requests</span><span class="detail-value">${res.specialRequests}</span></div>` : ''}
+      </div>
+      <p class="confirmation-note">Please arrive 10 minutes before your reservation. Plans change? Cancel from your bookings dashboard.</p>
+      <div class="confirmation-actions">
+        <button class="btn btn-primary" onclick="navigate('my-reservations')">My Bookings</button>
+        <button class="btn btn-outline" onclick="navigate('home')">Make Another</button>
+      </div>
+    </div>`;
+  navigate('confirmation');
+}
+
+function showWaitlistConfirmation(pos) {
+  document.getElementById('confirmation-content').innerHTML = `
+    <div class="confirmation-card card fade-up">
+      <div class="status-icon waitlist-icon">◈</div>
+      <h1 class="confirmation-title">Added to Waitlist</h1>
+      <p class="confirmation-subtitle">All tables are booked for your selected time, but you're now on the waitlist.</p>
+      <div class="highlight-box">
+        <div class="highlight-label">Your Position</div>
+        <div class="highlight-value">#${pos}</div>
+      </div>
+      <p class="confirmation-note">We'll contact you if a table becomes available. You can manage your waitlist entry from your dashboard.</p>
+      <div class="confirmation-actions">
+        <button class="btn btn-primary" onclick="navigate('my-reservations')">View My Bookings</button>
+        <button class="btn btn-outline" onclick="navigate('home')">Back to Home</button>
+      </div>
+    </div>`;
+  navigate('confirmation');
+}
+
+// ─────────────────────────────────────────────
+//  MY RESERVATIONS
+// ─────────────────────────────────────────────
+function renderMyReservations() {
+  if (!state.currentUser) { navigate('login'); return; }
+  document.getElementById('my-res-subtitle').textContent = `Welcome back, ${state.currentUser.name}`;
+  renderResFilter();
+  renderResList();
+}
+
+function renderResFilter() {
+  const myRes = DB.reservations.filter(r => r.customerId === state.currentUser.id);
+  const now = new Date().toISOString().split('T')[0];
+  const counts = {
+    upcoming: myRes.filter(r => r.date >= now && r.status === 'confirmed').length,
+    past: myRes.filter(r => r.date < now || r.status === 'completed').length,
+    cancelled: myRes.filter(r => r.status === 'cancelled').length,
+  };
+  const tabs = [
+    { key:'upcoming', label:'Upcoming' }, { key:'past', label:'Past' },
+    { key:'cancelled', label:'Cancelled' }, { key:'all', label:'All' },
+  ];
+  document.getElementById('res-filter-tabs').innerHTML = tabs.map(t =>
+    `<button class="filter-tab${state.resFilter===t.key?' active':''}" onclick="setResFilter('${t.key}')">
+      ${t.label}${counts[t.key]>0?`<span class="tab-count">${counts[t.key]}</span>`:''}
+    </button>`).join('');
+}
+
+function setResFilter(f) { state.resFilter = f; renderResFilter(); renderResList(); }
+
+function renderResList() {
+  const myRes = DB.reservations.filter(r => r.customerId === state.currentUser.id);
+  const now = new Date().toISOString().split('T')[0];
+  const filtered = myRes.filter(r => {
+    if (state.resFilter === 'upcoming') return r.date >= now && r.status === 'confirmed';
+    if (state.resFilter === 'past') return r.date < now || r.status === 'completed';
+    if (state.resFilter === 'cancelled') return r.status === 'cancelled';
+    return true;
+  }).sort((a,b) => b.date.localeCompare(a.date));
+
+  const el = document.getElementById('reservations-list-container');
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty-state card">
+      <div class="empty-icon">🗓</div>
+      <h3>No ${state.resFilter !== 'all' ? state.resFilter : ''} reservations</h3>
+      <p>${state.resFilter === 'upcoming' ? "You don't have any upcoming bookings. Ready to reserve a table?" : `No ${state.resFilter} reservations found.`}</p>
+      ${state.resFilter === 'upcoming' ? '<button class="btn btn-gold" style="margin-top:18px" onclick="navigate(\'home\')">Reserve a Table</button>' : ''}
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = `<div class="reservations-list">${filtered.map((r,i) => renderResCard(r, i, now)).join('')}</div>`;
+}
+
+function renderResCard(r, i, now) {
+  const table = DB.tables.find(t => t.id === r.tableId);
+  const slot = DB.timeSlots.find(s => s.id === r.timeSlotId);
+  const d = new Date(r.date + 'T12:00:00');
+  const canCancel = r.status === 'confirmed' && r.date >= now;
+  const STATUS = { confirmed:'Confirmed', cancelled:'Cancelled', completed:'Completed', 'no-show':'No Show' };
+  return `<div class="reservation-item card fade-up" style="animation-delay:${i*.05}s">
+    <div class="res-main">
+      <div class="res-date-block">
+        <div class="res-month">${d.toLocaleString('en',{month:'short'})}</div>
+        <div class="res-day">${d.getDate()}</div>
+        <div class="res-year">${d.getFullYear()}</div>
+      </div>
+      <div class="res-details">
+        <div class="res-top">
+          <h3 class="res-table">Table ${table.tableNumber} · ${LOC_LABELS[table.location]}</h3>
+          <span class="badge badge-${r.status}">${STATUS[r.status]||r.status}</span>
+        </div>
+        <div class="res-info">⏰ ${slot.label} (${slot.startTime}–${slot.endTime}) · ${r.partySize} guest${r.partySize!==1?'s':''} · Capacity ${table.capacity}</div>
+        ${r.specialRequests ? `<div class="res-special">"${r.specialRequests}"</div>` : ''}
+        <div class="res-code">Code: <span>${r.code}</span></div>
+      </div>
+    </div>
+    ${canCancel ? `<div class="res-actions"><button class="btn btn-danger btn-sm" onclick="cancelReservation('${r.id}')">Cancel</button></div>` : ''}
+  </div>`;
+}
+
+function cancelReservation(id) {
+  if (!confirm('Are you sure you want to cancel this reservation?')) return;
+  const res = DB.reservations.find(r => r.id === id);
+  if (res) {
+    res.status = 'cancelled';
+    res.cancelledAt = new Date().toISOString();
+    // Notify first waitlisted person
+    const wEntry = DB.waitlist.find(w => w.date===res.date && w.slotId===res.timeSlotId && w.status==='waiting' && w.position===1);
+    if (wEntry) wEntry.status = 'notified';
+  }
+  renderResFilter();
+  renderResList();
+}
+
+// ─────────────────────────────────────────────
+//  ADMIN
+// ─────────────────────────────────────────────
+function renderAdmin() {
+  if (!state.currentUser || state.currentUser.role !== 'admin') { navigate('home'); return; }
+  switchAdminTab(state.adminTab, null);
+}
+
+function switchAdminTab(tab, btn) {
+  state.adminTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else { const tabs = document.querySelectorAll('.admin-tab'); if (tabs[0]) tabs[['dashboard','reservations','waitlist'].indexOf(tab)]?.classList.add('active'); }
+
+  const el = document.getElementById('admin-content');
+  if (tab === 'dashboard') renderAdminDashboard(el);
+  else if (tab === 'reservations') renderAdminReservations(el);
+  else if (tab === 'waitlist') renderAdminWaitlist(el);
+}
+
+function renderAdminDashboard(el) {
+  const today = new Date().toISOString().split('T')[0];
+  const totalConfirmed = DB.reservations.filter(r => r.status === 'confirmed').length;
+  const todayRes = DB.reservations.filter(r => r.date === today && r.status === 'confirmed').length;
+  const waitlistPending = DB.waitlist.filter(w => w.status === 'waiting').length;
+  const totalCustomers = DB.users.filter(u => u.role === 'customer').length;
+  const recent = DB.reservations.slice().sort((a,b) => b.createdAt.localeCompare(a.createdAt)).slice(0,8);
+
+  el.innerHTML = `
+    <div class="stats-grid">
+      ${[['📅','Active Reservations',totalConfirmed],["🌅","Today's Bookings",todayRes],['⏳','Waitlist Entries',waitlistPending],['👥','Total Customers',totalCustomers]]
+        .map(([icon,label,val]) => `<div class="stat-card card"><div class="stat-icon">${icon}</div><div class="stat-value">${val}</div><div class="stat-label">${label}</div></div>`).join('')}
+    </div>
+    <h2 class="section-heading">Recent Reservations</h2>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Guest</th><th>Date</th><th>Slot</th><th>Table</th><th>Guests</th><th>Code</th><th>Status</th></tr></thead>
+        <tbody>${recent.map(r => {
+          const u = DB.users.find(x => x.id===r.customerId);
+          const t = DB.tables.find(x => x.id===r.tableId);
+          const s = DB.timeSlots.find(x => x.id===r.timeSlotId);
+          return `<tr>
+            <td><div class="guest-name">${u?.name||'—'}</div><div class="guest-email">${u?.email||''}</div></td>
+            <td>${fmtDate(r.date)}</td><td>${s?.label||'—'}</td>
+            <td>#${t?.tableNumber||'—'} (cap ${t?.capacity})</td>
+            <td>${r.partySize}</td>
+            <td><span class="code-chip">${r.code}</span></td>
+            <td><span class="badge badge-${r.status}">${r.status}</span></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderAdminReservations(el) {
+  el.innerHTML = `
+    <div class="filter-bar">
+      <input type="date" id="admin-date-filter" class="form-input filter-input" onchange="renderAdminReservations(document.getElementById('admin-content'))"/>
+      <select id="admin-status-filter" class="form-input filter-input" onchange="renderAdminReservations(document.getElementById('admin-content'))">
+        <option value="">All statuses</option>
+        <option value="confirmed">confirmed</option><option value="cancelled">cancelled</option>
+        <option value="completed">completed</option><option value="no-show">no-show</option>
+      </select>
+      <button class="btn btn-outline" onclick="document.getElementById('admin-date-filter').value='';document.getElementById('admin-status-filter').value='';renderAdminReservations(document.getElementById('admin-content'))">Clear</button>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Guest</th><th>Date</th><th>Slot</th><th>Table</th><th>Size</th><th>Special Req</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="admin-res-tbody"></tbody>
+      </table>
+    </div>`;
+  renderAdminResBody();
+}
+
+function renderAdminResBody() {
+  const dateF = document.getElementById('admin-date-filter')?.value || '';
+  const statusF = document.getElementById('admin-status-filter')?.value || '';
+  let rows = DB.reservations.slice().sort((a,b) => b.date.localeCompare(a.date));
+  if (dateF) rows = rows.filter(r => r.date === dateF);
+  if (statusF) rows = rows.filter(r => r.status === statusF);
+  const tbody = document.getElementById('admin-res-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = rows.length === 0
+    ? '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">No reservations found</td></tr>'
+    : rows.map(r => {
+        const u = DB.users.find(x => x.id===r.customerId);
+        const t = DB.tables.find(x => x.id===r.tableId);
+        const s = DB.timeSlots.find(x => x.id===r.timeSlotId);
+        const bgMap = {confirmed:'#d4edda',cancelled:'#fde8e4',completed:'#e8e4f8','no-show':'#f5f0e8'};
+        return `<tr>
+          <td><div class="guest-name">${u?.name||'—'}</div><div class="guest-email">${u?.phone||''}</div></td>
+          <td>${fmtDate(r.date)}</td><td>${s?.label||'—'}</td><td>#${t?.tableNumber}</td>
+          <td>${r.partySize}</td>
+          <td class="special-cell">${r.specialRequests||'—'}</td>
+          <td><span class="badge badge-${r.status}">${r.status}</span></td>
+          <td><select class="status-select" style="background:${bgMap[r.status]||'#fff'}" onchange="adminUpdateStatus('${r.id}',this)">
+            ${['confirmed','cancelled','completed','no-show'].map(s=>`<option value="${s}"${r.status===s?' selected':''}>${s}</option>`).join('')}
+          </select></td>
+        </tr>`;
+      }).join('');
+}
+
+function adminUpdateStatus(id, sel) {
+  const r = DB.reservations.find(x => x.id === id);
+  if (r) { r.status = sel.value; if (sel.value==='cancelled') r.cancelledAt = new Date().toISOString(); }
+  renderAdminResBody();
+}
+
+function renderAdminWaitlist(el) {
+  const entries = DB.waitlist.filter(w => w.status === 'waiting' || w.status === 'notified')
+    .sort((a,b) => a.position - b.position);
+  el.innerHTML = `<div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>#</th><th>Guest</th><th>Date</th><th>Slot</th><th>Party</th><th>Status</th><th>Added</th></tr></thead>
+      <tbody>${entries.length === 0
+        ? '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted)">No waitlist entries</td></tr>'
+        : entries.map(w => {
+            const u = DB.users.find(x => x.id===w.customerId);
+            const s = DB.timeSlots.find(x => x.id===w.slotId);
+            return `<tr>
+              <td><strong>#${w.position}</strong></td>
+              <td><div class="guest-name">${u?.name||'—'}</div><div class="guest-email">${u?.email||''}</div></td>
+              <td>${fmtDate(w.date)}</td><td>${s?.label||'—'}</td><td>${w.partySize}</td>
+              <td><span class="badge badge-${w.status==='waiting'?'waitlisted':'confirmed'}">${w.status}</span></td>
+              <td>${fmtDate(w.createdAt?.split('T')[0])}</td>
+            </tr>`;
+          }).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+//  UTILS
+// ─────────────────────────────────────────────
+function fmtDate(dateStr) {
+  if (!dateStr) return '—';
+  try {
+    const d = new Date(dateStr + (dateStr.includes('T') ? '' : 'T12:00:00'));
+    return d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+  } catch { return dateStr; }
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+(function init() {
+  updateNav();
+  navigate('home');
+})();
+</script>
+</body>
+</html>
